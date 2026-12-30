@@ -20,14 +20,17 @@ def total_pedido(lineas: list[tuple[Producto, int]], descuento: float = 0.0) -> 
     `descuento` es un porcentaje entre 0 y 1 que se aplica a la base imponible
     (antes del IVA). Devuelve el total redondeado a 2 decimales.
     """
+    if not 0.0 <= descuento <= 1.0:
+        raise ValueError("descuento debe estar entre 0 y 1")
     base = sum(p.precio * cantidad for p, cantidad in lineas)
-    total = base * (1 + IVA) - descuento  # BUG intencionado: resta el porcentaje como si fueran euros
+    base_con_descuento = base * (1 - descuento)
+    total = base_con_descuento * (1 + IVA)
     return round(total, 2)
 
 
 def productos_bajo_minimo(productos: list[Producto]) -> list[str]:
     """SKUs cuyo stock está por debajo (estrictamente) de su stock mínimo."""
-    return [p.sku for p in productos if p.stock <= p.stock_minimo]
+    return [p.sku for p in productos if p.stock < p.stock_minimo]
 
 
 def reponer(producto: Producto, unidades: int) -> Producto:

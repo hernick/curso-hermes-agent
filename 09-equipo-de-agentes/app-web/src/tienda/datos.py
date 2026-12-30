@@ -29,7 +29,8 @@ def listar() -> list[dict]:
 
 def buscar(texto: str) -> list[dict]:
     """Devuelve los productos cuyo nombre contiene `texto`, sin distinguir mayúsculas."""
-    return [asdict(p) for p in CATALOGO if texto in p.nombre]
+    aguja = texto.casefold()
+    return [asdict(p) for p in CATALOGO if aguja in p.nombre.casefold()]
 
 
 def stock_bajo() -> list[str]:

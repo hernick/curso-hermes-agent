@@ -20,11 +20,14 @@ PAGINA = """<!doctype html>
   table { width: 100%; border-collapse: collapse; margin-top: 16px; }
   th, td { text-align: left; padding: 8px; border-bottom: 1px solid #ddd; }
   input { padding: 8px; width: 100%; box-sizing: border-box; font-size: 16px; }
+  .stock-bajo { background: #fde8e8; color: #9b1c1c; }
+  #resumen-stock-bajo { margin-top: 12px; font-weight: 600; color: #9b1c1c; }
 </style>
 </head>
 <body>
 <h1>Tienda</h1>
 <input id="buscador" type="search" placeholder="Buscar producto…" aria-label="Buscar producto">
+<p id="resumen-stock-bajo"></p>
 <table>
   <thead><tr><th>SKU</th><th>Producto</th><th>Precio</th><th>Stock</th></tr></thead>
   <tbody id="productos"></tbody>
@@ -32,10 +35,17 @@ PAGINA = """<!doctype html>
 <script>
 async function cargar(q) {
   const url = q ? "/api/productos?q=" + encodeURIComponent(q) : "/api/productos";
-  const productos = await (await fetch(url)).json();
-  document.getElementById("productos").innerHTML = productos.map(p =>
-    `<tr data-sku="${p.sku}"><td>${p.sku}</td><td>${p.nombre}</td>` +
-    `<td>${p.precio.toFixed(2)} €</td><td>${p.stock}</td></tr>`).join("");
+  const [productos, bajos] = await Promise.all([
+    fetch(url).then(r => r.json()),
+    fetch("/api/stock-bajo").then(r => r.json()),
+  ]);
+  const setBajos = new Set(bajos);
+  document.getElementById("resumen-stock-bajo").textContent = `${bajos.length} productos con stock bajo`;
+  document.getElementById("productos").innerHTML = productos.map(p => {
+    const clase = setBajos.has(p.sku) ? ' class="stock-bajo"' : "";
+    return `<tr data-sku="${p.sku}"${clase}><td>${p.sku}</td><td>${p.nombre}</td>` +
+      `<td>${p.precio.toFixed(2)} €</td><td>${p.stock}</td></tr>`;
+  }).join("");
 }
 document.getElementById("buscador").addEventListener("input", e => cargar(e.target.value));
 cargar("");

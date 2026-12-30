@@ -41,4 +41,16 @@ def test_api_productos(base_url):
 
 def test_pagina_principal(base_url):
     with urlopen(f"{base_url}/") as r:
-        assert "<h1>Tienda</h1>" in r.read().decode()
+        html = r.read().decode()
+        assert "<h1>Tienda</h1>" in html
+        assert "resumen-stock-bajo" in html
+        assert "stock-bajo" in html
+
+
+def test_api_buscar_sin_distinguir_mayusculas(base_url):
+    res = get_json(f"{base_url}/api/productos?q=teclado")
+    assert [p["sku"] for p in res] == ["TEC-01"]
+
+
+def test_api_stock_bajo(base_url):
+    assert get_json(f"{base_url}/api/stock-bajo") == ["RAT-02", "AUR-05"]
